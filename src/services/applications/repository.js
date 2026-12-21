@@ -1,0 +1,85 @@
+import { nanoid } from 'nanoid';
+import { pool } from '../../utils/pool.js';
+import { InvariantError, NotFoundError } from '../../exceptions/index.js';
+
+export const applicationRepository = {
+  async createApplication({ user_id, job_id, status = 'pending' }) {
+    const id = `application-${nanoid(16)}`;
+
+    try {
+      const result = await pool.query(
+        'INSERT INTO applications (id, user_id, job_id, status) VALUES ($1, $2, $3, $4) RETURNING id',
+        [id, user_id, job_id, status],
+      );
+
+      if (!result.rows.length) {
+        throw new InvariantError('Lamaran gagal dikirim');
+      }
+
+      return result.rows[0].id;
+    } catch (err) {
+      if (err.code === '23503') {
+        throw new InvariantError('User atau job tidak ditemukan');
+      }
+      throw err;
+    }
+  },
+
+  async getApplications() {
+    const result = await pool.query(
+      'SELECT id, user_id, job_id, status, created_at, updated_at FROM applications',
+    );
+    return result.rows;
+  },
+
+  async getApplicationById(id) {
+    const result = await pool.query(
+      'SELECT id, user_id, job_id, status, created_at, updated_at FROM applications WHERE id = $1',
+      [id],
+    );
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Lamaran tidak ditemukan');
+    }
+
+    return result.rows[0];
+  },
+
+  async getApplicationsByUserId(userId) {
+    const result = await pool.query(
+      'SELECT id, user_id, job_id, status, created_at, updated_at FROM applications WHERE user_id = $1',
+      [userId],
+    );
+    return result.rows;
+  },
+
+  async getApplicationsByJobId(jobId) {
+    const result = await pool.query(
+      'SELECT id, user_id, job_id, status, created_at, updated_at FROM applications WHERE job_id = $1',
+      [jobId],
+    );
+    return result.rows;
+  },
+
+  async updateApplicationStatus(id, status) {
+    const result = await pool.query(
+      'UPDATE applications SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 RETURNING id',
+      [status, id],
+    );
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Gagal memperbarui lamaran. Id tidak ditemukan');
+    }
+  },
+
+  async deleteApplicationById(id) {
+    const result = await pool.query(
+      'DELETE FROM applications WHERE id = $1 RETURNING id',
+      [id],
+    );
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Lamaran gagal dihapus. Id tidak ditemukan');
+    }
+  },
+};

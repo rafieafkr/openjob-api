@@ -2,8 +2,11 @@ import { pool } from '../../utils/pool.js';
 import { InvariantError } from '../../exceptions/index.js';
 
 export const authenticationRepository = {
-  async addRefreshToken(token) {
-    await pool.query('INSERT INTO authentications (token) VALUES ($1)', [token]);
+  async addRefreshToken(token, userId) {
+    await pool.query(
+      'INSERT INTO authentications (token, user_id) VALUES ($1, $2)',
+      [token, userId],
+    );
   },
 
   async verifyRefreshToken(token) {

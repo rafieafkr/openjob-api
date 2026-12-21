@@ -10,7 +10,7 @@ export const login = async (req, res, next) => {
     const accessToken = tokenManager.generateAccessToken({ id });
     const refreshToken = tokenManager.generateRefreshToken({ id });
 
-    await authenticationRepository.addRefreshToken(refreshToken);
+    await authenticationRepository.addRefreshToken(refreshToken, id);
 
     return res.status(200).json({
       status: 'success',

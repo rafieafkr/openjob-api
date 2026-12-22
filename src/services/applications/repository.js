@@ -32,7 +32,15 @@ export const applicationRepository = {
 
   async getApplications() {
     const result = await pool.query(
-      'SELECT id, user_id, job_id, status, created_at, updated_at FROM applications',
+      `SELECT
+        a.id, a.user_id, a.job_id, a.status, a.created_at, a.updated_at,
+        j.title AS job_title, j.job_type, j.experience_level,
+        j.location_type, j.location_city, c.name AS company_name,
+        u.name AS user_name
+       FROM applications a
+       JOIN jobs j ON a.job_id = j.id
+       JOIN companies c ON j.company_id = c.id
+       JOIN users u ON a.user_id = u.id`,
     );
     return result.rows;
   },

@@ -30,9 +30,17 @@ export const bookmarkRepository = {
 
   async getBookmarksByUserId(userId) {
     const result = await pool.query(
-      `SELECT b.id, b.user_id, b.job_id, b.created_at, j.title AS job_title
+      `SELECT
+        b.id, b.user_id, b.job_id, b.created_at,
+        j.company_id, j.category_id, j.title AS job_title,
+        j.description AS job_description, j.job_type, j.experience_level,
+        j.location_type, j.location_city, j.salary_min, j.salary_max,
+        j.is_salary_visible, j.status AS job_status,
+        c.name AS company_name, cat.name AS category_name
        FROM bookmarks b
        JOIN jobs j ON b.job_id = j.id
+       JOIN companies c ON j.company_id = c.id
+       JOIN categories cat ON j.category_id = cat.id
        WHERE b.user_id = $1`,
       [userId],
     );

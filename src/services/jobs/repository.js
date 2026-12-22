@@ -74,7 +74,11 @@ export const jobRepository = {
     }
 
     let query = `
-      SELECT j.*, c.name AS company_name
+      SELECT
+        j.id, j.company_id, j.category_id, j.title, j.description,
+        j.job_type, j.experience_level, j.location_type, j.location_city,
+        j.salary_min, j.salary_max, j.status,
+        c.name AS company_name
       FROM jobs j
       JOIN companies c ON j.company_id = c.id
     `;

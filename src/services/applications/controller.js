@@ -1,5 +1,6 @@
 import { applicationRepository } from './repository.js';
 import { cacheService } from '../redis/cache-service.js';
+import { producerService } from '../rabbitmq/producer-service.js';
 
 export const createApplication = async (req, res, next) => {
   try {
@@ -11,6 +12,10 @@ export const createApplication = async (req, res, next) => {
     });
     await cacheService.delete(`applications:user:${application.user_id}`);
     await cacheService.delete(`applications:job:${application.job_id}`);
+    await producerService.sendMessage(
+      'application:notifications',
+      JSON.stringify({ application_id: application.id }),
+    );
     return res.status(201).json({
       status: 'success',
       message: 'Lamaran berhasil dikirim',

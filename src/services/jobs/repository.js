@@ -16,6 +16,7 @@ export const jobRepository = {
     salary_max = null,
     is_salary_visible = true,
     status = 'open',
+    owner = null,
   }) {
     const id = `job-${nanoid(16)}`;
 
@@ -24,8 +25,8 @@ export const jobRepository = {
         `INSERT INTO jobs (
           id, company_id, category_id, title, description,
           job_type, experience_level, location_type, location_city,
-          salary_min, salary_max, is_salary_visible, status
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          salary_min, salary_max, is_salary_visible, status, owner
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
         RETURNING id`,
         [
           id,
@@ -41,6 +42,7 @@ export const jobRepository = {
           salary_max,
           is_salary_visible,
           status,
+          owner,
         ],
       );
 

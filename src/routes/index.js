@@ -7,6 +7,7 @@ import jobRoutes from '../services/jobs/routes.js';
 import applicationRoutes from '../services/applications/routes.js';
 import bookmarkRoutes, { jobBookmarkRoutes } from '../services/bookmarks/routes.js';
 import profileRoutes from '../services/profile/routes.js';
+import documentRoutes from '../services/documents/routes.js';
 
 const router = Router();
 
@@ -19,5 +20,6 @@ router.use('/jobs', jobRoutes);
 router.use('/applications', applicationRoutes);
 router.use('/bookmarks', bookmarkRoutes);
 router.use('/profile', profileRoutes);
+router.use('/documents', documentRoutes);
 
 export default router;

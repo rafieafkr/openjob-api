@@ -50,6 +50,27 @@ export const userRepository = {
     return result.rows[0];
   },
 
+  async updateUserById(id, { name, email, role }) {
+    try {
+      const result = await pool.query(
+        `UPDATE users
+         SET name = $1, email = $2, role = COALESCE($3, role), updated_at = CURRENT_TIMESTAMP
+         WHERE id = $4
+         RETURNING id`,
+        [name, email, role ?? null, id],
+      );
+
+      if (!result.rows.length) {
+        throw new NotFoundError('Gagal memperbarui user. Id tidak ditemukan');
+      }
+    } catch (err) {
+      if (err.code === '23505') {
+        throw new InvariantError('Gagal memperbarui user. Email sudah digunakan.');
+      }
+      throw err;
+    }
+  },
+
   async verifyUserCredential(email, password) {
     const result = await pool.query(
       'SELECT id, password FROM users WHERE email = $1',

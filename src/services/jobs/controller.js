@@ -2,7 +2,10 @@ import { jobRepository } from './repository.js';
 
 export const createJob = async (req, res, next) => {
   try {
-    const id = await jobRepository.createJob(req.body);
+    const id = await jobRepository.createJob({
+      ...req.body,
+      owner: req.user.id,
+    });
     return res.status(201).json({
       status: 'success',
       message: 'Lowongan berhasil ditambahkan',

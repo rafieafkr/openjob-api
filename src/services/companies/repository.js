@@ -3,11 +3,11 @@ import { pool } from '../../utils/pool.js';
 import { InvariantError, NotFoundError } from '../../exceptions/index.js';
 
 export const companyRepository = {
-  async createCompany({ name, location, description = null }) {
+  async createCompany({ name, location, description = null, owner = null }) {
     const id = `company-${nanoid(16)}`;
     const result = await pool.query(
-      'INSERT INTO companies (id, name, location, description) VALUES ($1, $2, $3, $4) RETURNING id',
-      [id, name, location, description],
+      'INSERT INTO companies (id, name, location, description, owner) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+      [id, name, location, description, owner],
     );
 
     if (!result.rows.length) {

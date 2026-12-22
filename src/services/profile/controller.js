@@ -16,7 +16,7 @@ export const getProfile = async (req, res, next) => {
 
 export const getProfileApplications = async (req, res, next) => {
   try {
-    const applications = await applicationRepository.getApplicationsByUserId(req.user.id);
+    const applications = await applicationRepository.getProfileApplicationsByUserId(req.user.id);
     return res.status(200).json({
       status: 'success',
       data: { applications },

@@ -1,4 +1,5 @@
 import { bookmarkRepository } from './repository.js';
+import { cacheService } from '../redis/cache-service.js';
 
 export const createBookmark = async (req, res, next) => {
   try {
@@ -6,6 +7,7 @@ export const createBookmark = async (req, res, next) => {
       userId: req.user.id,
       jobId: req.params.jobId,
     });
+    await cacheService.delete(`bookmarks:${req.user.id}`);
     return res.status(201).json({
       status: 'success',
       message: 'Bookmark berhasil ditambahkan',
@@ -18,11 +20,24 @@ export const createBookmark = async (req, res, next) => {
 
 export const getBookmarks = async (req, res, next) => {
   try {
-    const bookmarks = await bookmarkRepository.getBookmarksByUserId(req.user.id);
-    return res.status(200).json({
-      status: 'success',
-      data: { bookmarks },
-    });
+    const cacheKey = `bookmarks:${req.user.id}`;
+
+    try {
+      const cached = await cacheService.get(cacheKey);
+      res.setHeader('X-Data-Source', 'cache');
+      return res.status(200).json({
+        status: 'success',
+        data: { bookmarks: JSON.parse(cached) },
+      });
+    } catch {
+      const bookmarks = await bookmarkRepository.getBookmarksByUserId(req.user.id);
+      await cacheService.set(cacheKey, JSON.stringify(bookmarks));
+      res.setHeader('X-Data-Source', 'database');
+      return res.status(200).json({
+        status: 'success',
+        data: { bookmarks },
+      });
+    }
   } catch (err) {
     return next(err);
   }
@@ -49,6 +64,7 @@ export const deleteBookmark = async (req, res, next) => {
       userId: req.user.id,
       jobId: req.params.jobId,
     });
+    await cacheService.delete(`bookmarks:${req.user.id}`);
     return res.status(200).json({
       status: 'success',
       message: 'Bookmark berhasil dihapus',
